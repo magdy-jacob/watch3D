@@ -11,6 +11,64 @@ const { viewer } = site.featured;
 
 type Hotspot = (typeof viewer.hotspots)[number];
 
+const NORMALS: Record<string, [number, number, number]> = {
+  dial: [0, 0, 1],
+  hands: [0, 0, 1],
+  bracelet: [0, 0, 1],
+  crown: [1, 0, 0],
+};
+
+function Hotspot({
+  h,
+  i,
+  active,
+  onPick,
+}: {
+  h: Hotspot;
+  i: number;
+  active: string | null;
+  onPick: (id: string) => void;
+}) {
+  const anchor = useRef<THREE.Group>(null);
+  const dom = useRef<HTMLDivElement>(null);
+  const pos = useRef(new THREE.Vector3());
+  const quat = useRef(new THREE.Quaternion());
+  const normal = useRef(new THREE.Vector3());
+  const toCam = useRef(new THREE.Vector3());
+
+  useFrame(({ camera }) => {
+    if (!anchor.current || !dom.current) return;
+    anchor.current.getWorldPosition(pos.current);
+    anchor.current.getWorldQuaternion(quat.current);
+    const base = NORMALS[h.id] ?? [0, 0, 1];
+    normal.current.set(base[0], base[1], base[2]).applyQuaternion(quat.current).normalize();
+    toCam.current.copy(camera.position).sub(pos.current).normalize();
+    const facing = normal.current.dot(toCam.current);
+    const show = facing > 0.16;
+    dom.current.style.opacity = show ? "1" : "0";
+    dom.current.style.pointerEvents = show ? "auto" : "none";
+  });
+
+  return (
+    <Html center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
+      <div ref={dom} className="transition-opacity duration-200">
+        <button
+          type="button"
+          onClick={() => onPick(h.id)}
+          aria-label={`${h.label}: ${h.body}`}
+          className={`flex h-7 w-7 items-center justify-center rounded-full border text-[10px] font-medium tracking-[0.04em] backdrop-blur-sm transition-all duration-300 ${
+            active === h.id
+              ? "border-brand bg-brand text-white shadow-[0_0_0_6px_rgba(31,75,170,0.22)]"
+              : "border-white/70 bg-night/70 text-white/90 hover:border-brand-soft hover:bg-brand/80"
+          }`}
+        >
+          {i + 1}
+        </button>
+      </div>
+    </Html>
+  );
+}
+
 function Piece({
   az,
   el,
@@ -83,26 +141,9 @@ function Piece({
     <group ref={group}>
       <primitive object={model} />
       {viewer.hotspots.map((h: Hotspot, i) => (
-        <Html
-          key={h.id}
-          position={[h.pos[0] * radius, h.pos[1] * radius, h.pos[2] * radius]}
-          center
-          zIndexRange={[30, 0]}
-          style={{ pointerEvents: "auto" }}
-        >
-          <button
-            type="button"
-            onClick={() => onPick(h.id)}
-            aria-label={`${h.label}: ${h.body}`}
-            className={`flex h-7 w-7 items-center justify-center rounded-full border text-[10px] font-medium tracking-[0.04em] backdrop-blur-sm transition-all duration-300 ${
-              active === h.id
-                ? "border-brand bg-brand text-white shadow-[0_0_0_6px_rgba(31,75,170,0.22)]"
-                : "border-white/70 bg-night/70 text-white/90 hover:border-brand-soft hover:bg-brand/80"
-            }`}
-          >
-            {i + 1}
-          </button>
-        </Html>
+        <group key={h.id} position={[h.pos[0] * radius, h.pos[1] * radius, h.pos[2] * radius]}>
+          <Hotspot h={h} i={i} active={active} onPick={onPick} />
+        </group>
       ))}
     </group>
   );
@@ -145,7 +186,7 @@ export default function FeaturedViewer() {
           const dy = e.clientY - drag.current.y;
           drag.current.x = e.clientX;
           drag.current.y = e.clientY;
-          az.current = Math.max(-1.15, Math.min(1.15, az.current + dx * 0.0075));
+          az.current = Math.max(-2.6, Math.min(2.6, az.current + dx * 0.0075));
           el.current = Math.max(-0.32, Math.min(0.32, el.current - dy * 0.004));
         }}
         onPointerUp={() => {

@@ -89,6 +89,7 @@ export default function WatchStage() {
   const target = useRef<WatchTarget>({ az: -24 * DEG, el: 8 * DEG, scale: 1, px: 0, py: 0 });
   const [visible, setVisible] = useState(true);
   const [compact, setCompact] = useState(false);
+  const [textUnder, setTextUnder] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -192,6 +193,44 @@ export default function WatchStage() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (!compact) {
+      setTextUnder(false);
+      return;
+    }
+    const TEXT_TAGS = ["P", "H1", "H2", "H3", "H4", "A", "LI", "SPAN", "BLOCKQUOTE", "STRONG", "EM"];
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const x = Math.max(1, window.innerWidth - 72);
+      const y = Math.max(1, window.innerHeight - 72);
+      const hit = document.elementFromPoint(x, y) as HTMLElement | null;
+      let node: HTMLElement | null = hit;
+      let text = false;
+      for (let depth = 0; node && depth < 4; depth += 1) {
+        if (TEXT_TAGS.includes(node.tagName) && (node.textContent ?? "").trim().length > 6) {
+          text = true;
+          break;
+        }
+        node = node.parentElement;
+      }
+      setTextUnder(text);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(check);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [compact]);
+
+
+
   return (
     <div
       aria-hidden="true"
@@ -200,7 +239,7 @@ export default function WatchStage() {
           ? "fixed bottom-4 right-4 h-28 w-28 overflow-hidden rounded-full border border-brand-soft/30 bg-night/70 shadow-[0_12px_34px_rgba(4,10,22,0.45)] backdrop-blur-md md:bottom-0 md:right-0 md:left-[31%] md:top-0 md:h-auto md:w-auto md:rounded-none md:border-0 md:bg-transparent md:shadow-none md:backdrop-blur-none"
           : "absolute inset-x-0 top-[76svh] h-[40svh] md:fixed md:inset-y-0 md:left-[31%] md:right-0 md:top-0 md:h-auto md:w-auto"
       }`}
-      style={{ opacity: visible && ready ? 1 : 0 }}
+      style={{ opacity: visible && ready && !textUnder ? 1 : 0 }}
     >
       <div
         className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(79,124,224,0.30)_0%,rgba(31,75,170,0.10)_45%,rgba(4,10,22,0)_72%)] blur-2xl ${
