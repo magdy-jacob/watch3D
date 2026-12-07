@@ -198,21 +198,24 @@ export default function WatchStage() {
       setTextUnder(false);
       return;
     }
-    const TEXT_TAGS = ["P", "H1", "H2", "H3", "H4", "A", "LI", "SPAN", "BLOCKQUOTE", "STRONG", "EM"];
     let raf = 0;
     const check = () => {
       raf = 0;
-      const x = Math.max(1, window.innerWidth - 72);
-      const y = Math.max(1, window.innerHeight - 72);
-      const hit = document.elementFromPoint(x, y) as HTMLElement | null;
-      let node: HTMLElement | null = hit;
+      const cx = Math.max(1, window.innerWidth - 72);
+      const cy = Math.max(1, window.innerHeight - 72);
+      const r = 56;
+      const nodes = document.querySelectorAll<HTMLElement>(
+        "main p, main h1, main h2, main h3, main h4, main li, main a, footer p, footer a, footer h2",
+      );
       let text = false;
-      for (let depth = 0; node && depth < 4; depth += 1) {
-        if (TEXT_TAGS.includes(node.tagName) && (node.textContent ?? "").trim().length > 6) {
+      for (const el of Array.from(nodes)) {
+        if ((el.textContent ?? "").trim().length < 4) continue;
+        const b = el.getBoundingClientRect();
+        if (b.width === 0 || b.height === 0) continue;
+        if (b.bottom > cy - r && b.top < cy + r && b.right > cx - r && b.left < cx + r) {
           text = true;
           break;
         }
-        node = node.parentElement;
       }
       setTextUnder(text);
     };
@@ -234,7 +237,8 @@ export default function WatchStage() {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none z-0 transition-opacity duration-700 ease-out ${
+      data-text-under={textUnder ? "1" : "0"}
+      className={`pointer-events-none z-0 ${
         compact
           ? "fixed bottom-4 right-4 h-28 w-28 overflow-hidden rounded-full border border-brand-soft/30 bg-night/70 shadow-[0_12px_34px_rgba(4,10,22,0.45)] backdrop-blur-md md:bottom-0 md:right-0 md:left-[31%] md:top-0 md:h-auto md:w-auto md:rounded-none md:border-0 md:bg-transparent md:shadow-none md:backdrop-blur-none"
           : "absolute inset-x-0 top-[76svh] h-[40svh] md:fixed md:inset-y-0 md:left-[31%] md:right-0 md:top-0 md:h-auto md:w-auto"
