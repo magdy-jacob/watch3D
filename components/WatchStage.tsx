@@ -48,7 +48,7 @@ function WatchModel({ target }: { target: React.RefObject<WatchTarget> }) {
     const fov = 30;
     const fitH = radius / Math.tan((fov * DEG) / 2);
     const fitW = fitH / aspect;
-    const dist = Math.max(fitH, fitW) * (isPortrait ? 1.55 : 1.86);
+    const dist = Math.max(fitH, fitW) * (isPortrait ? 1.4 : 1.86);
     perspective.aspect = aspect;
     perspective.fov = fov;
     perspective.near = radius / 100;
@@ -74,7 +74,7 @@ function WatchModel({ target }: { target: React.RefObject<WatchTarget> }) {
     const nextScale = THREE.MathUtils.damp(g.scale.x, t.scale, damp, delta);
     g.scale.setScalar(nextScale);
     const floatY = Math.sin(state.clock.elapsedTime * 0.55) * radius * 0.12;
-    const baseY = isPortrait ? -radius * 1.15 : 0;
+    const baseY = 0;
     g.position.y = THREE.MathUtils.damp(g.position.y, baseY + floatY, 3, delta);
   });
 
@@ -140,18 +140,6 @@ export default function WatchStage() {
           }),
         );
       }
-    } else {
-      const hero = document.querySelector<HTMLElement>("#hero");
-      if (hero) {
-        triggers.push(
-          ScrollTrigger.create({
-            trigger: hero,
-            start: "bottom 70%",
-            onEnter: () => setVisible(false),
-            onLeaveBack: () => setVisible(true),
-          }),
-        );
-      }
     }
 
     const onPointer = (event: PointerEvent) => {
@@ -183,7 +171,7 @@ export default function WatchStage() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-[900ms] ease-out md:left-[31%]"
+      className="pointer-events-none absolute inset-x-0 top-[86svh] z-0 h-[50svh] transition-opacity duration-[900ms] ease-out md:fixed md:inset-y-0 md:left-[31%] md:right-0 md:top-0 md:h-auto"
       style={{ opacity: visible && ready ? 1 : 0 }}
     >
       <div className="absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(79,124,224,0.30)_0%,rgba(31,75,170,0.10)_45%,rgba(4,10,22,0)_72%)] blur-2xl" />

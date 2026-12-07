@@ -49,13 +49,18 @@ export default function Collection() {
                   className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-gradient-to-b ${item.tint}`}
                 >
                   <div className="pointer-events-none absolute h-2/3 w-2/3 rounded-full bg-[radial-gradient(circle,rgba(120,160,255,0.22)_0%,rgba(31,75,170,0)_70%)] blur-xl" />
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    width={1100}
-                    height={1100}
-                    className="relative h-[86%] w-[86%] object-contain transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                  />
+                  <div
+                    className="relative flex h-[86%] w-[86%] items-center justify-center"
+                    style={{ transform: `scale(${item.zoom ?? 1})` }}
+                  >
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      width={1100}
+                      height={1100}
+                      className="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                    />
+                  </div>
                   <span className="absolute left-4 top-4 font-display text-xs tracking-[0.3em] text-cream/50">
                     {item.no}
                   </span>
@@ -121,12 +126,8 @@ export default function Collection() {
                     <dd>{active.detail}</dd>
                   </div>
                   <div className="flex justify-between border-t border-ink/10 pt-2">
-                    <dt className="text-[9.5px] uppercase tracking-[0.2em]">{collection.dialog.priceLabel}</dt>
-                    <dd>{collection.dialog.priceValue}</dd>
-                  </div>
-                  <div className="flex justify-between border-t border-ink/10 pt-2">
-                    <dt className="text-[9.5px] uppercase tracking-[0.2em]">{collection.dialog.availabilityLabel}</dt>
-                    <dd>{collection.dialog.availabilityValue}</dd>
+                    <dt className="text-[9.5px] uppercase tracking-[0.2em]">Price</dt>
+                    <dd>On request</dd>
                   </div>
                 </dl>
                 <a

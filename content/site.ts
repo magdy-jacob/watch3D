@@ -1,8 +1,7 @@
 /**
  * All page copy and content, typed.
- * Source: the client's copy deck (luxury_watch_website_copy.txt).
- * Bracketed placeholders from the deck are intentionally NOT invented here:
- * anything unverified is published as "On request" / "Details on request".
+ * The boutique carries one house: Cartier, Santos line.
+ * Nothing unverified is invented: unknown specs publish as "On request".
  */
 
 export type NavLink = { href: string; label: string };
@@ -18,6 +17,7 @@ export type CollectionItem = {
   detail: string;
   image: string;
   tint: string;
+  zoom?: number;
 };
 
 export type FooterColumn = { title: string; links: { label: string; href?: string }[] };
@@ -30,60 +30,62 @@ export const site = {
   brand: {
     name: "CADRAN",
     wordmark: "CADRAN",
-    tagline: "Time, thoughtfully chosen.",
+    tagline: "Cartier, chosen with care.",
     blue: "#1F4BAA",
     blueSoft: "#4F7CE0",
     email,
     mailto: `mailto:${email}?subject=${encodeURIComponent("CADRAN — enquiry")}`,
     credit:
       "3D timepiece: “Reloj Sants Cantier” by Roberto Domínguez, CC BY 4.0, via Sketchfab.",
+    affiliation:
+      "CADRAN is an independent concept demo. It is not affiliated with, endorsed by, or authorised by Cartier.",
   },
 
   nav: [
     { href: "#collection", label: "Collection" },
-    { href: "#story", label: "The Maison" },
+    { href: "#story", label: "The Boutique" },
     { href: "#featured", label: "Featured" },
     { href: "#contact", label: "Contact" },
   ] as NavLink[],
   navCta: "Book an appointment",
 
   hero: {
-    eyebrow: "Timeless by design",
+    eyebrow: "A boutique for Cartier",
     headline: { lead: "Make Every", emphasis: "Second", tail: "Count." } as Headline,
     body:
-      "Discover watches that bring together considered design, enduring style, and the art of precision. Find the timepiece that feels unmistakably yours.",
+      "CADRAN carries Cartier Santos timepieces: the square case, the exposed screws, the integrated bracelet. A narrow selection, looked at closely.",
     primaryCta: { label: "Explore the Collection", href: "#collection" },
-    secondaryCta: { label: "Discover Our Story", href: "#story" },
-    footnote: "A considered selection for every moment that matters",
+    secondaryCta: { label: "Our Approach", href: "#story" },
+    footnote: "An independent boutique for Cartier pieces",
     scrollCue: "Scroll to explore",
-    strip: ["Curated Selection", "Craftsmanship", "Timeless Style"],
+    strip: ["Cartier Santos", "Steel, Gold, Two-Tone", "By Appointment"],
   },
 
   highlights: {
     eyebrow: "The art of time",
     headline: { lead: "More Than a Watch.", emphasis: "A Mark", tail: "of Your Story." } as Headline,
     body:
-      "The right watch does more than tell time. It reflects your character, complements your style, and stays with you through the moments worth remembering.",
+      "A Santos is recognised across a room: the square bezel with its visible screws, Roman numerals, blued hands. We keep the selection narrow so each piece gets the attention it deserves.",
     items: [
       {
         no: "01",
-        title: "Curated Selection",
-        body: "Distinctive timepieces chosen for their design, character, and lasting appeal.",
+        title: "One House",
+        body: "We carry Cartier and nothing else. A short list, chosen rather than stocked.",
       },
       {
         no: "02",
-        title: "Craftsmanship",
-        body: "Thoughtful details, carefully considered materials, and a commitment to quality.",
+        title: "The Santos Line",
+        body: "The square case, the exposed screws, the bracelet that runs straight into the case. Steel, gold, two-tone.",
       },
       {
         no: "03",
-        title: "Timeless Style",
-        body: "From understated classics to confident statement pieces, a watch for your own point of view.",
+        title: "Finish and Proportion",
+        body: "Dial, bezel, bracelet taper. The details we look at before a piece reaches the window.",
       },
       {
         no: "04",
-        title: "Personal Choice",
-        body: "Explore different silhouettes, finishes, and styles to find the one that feels right.",
+        title: "By Appointment",
+        body: "Try a piece, compare metals and sizes, take your time. Enquiries are answered personally.",
       },
     ] as Highlight[],
   },
@@ -92,64 +94,68 @@ export const site = {
     eyebrow: "Built around the details",
     headline: { lead: "Where Precision Meets", emphasis: "Personal", tail: "Style." } as Headline,
     paragraphs: [
-      "We believe a great watch is a balance of form, function, and feeling. Every detail matters, from the shape of the case to the finish of the dial and the way the bracelet sits on your wrist.",
-      "Our approach is simple: celebrate thoughtful design, appreciate enduring craftsmanship, and make discovering your next timepiece an experience worth taking your time over.",
+      "CADRAN is a small boutique with a deliberately short list: Cartier Santos, in the metals and sizes we would wear ourselves.",
+      "This site is a concept demo. The watch you see is a 3D model, not a product page: one Cartier Santos rendered in real time and turned as you scroll, so you can look at the case and the bracelet the way you would in the hand.",
     ],
-    details: ["Considered Design", "Refined Details", "Lasting Character", "Made to Be Worn"],
+    details: ["Cartier Santos", "Steel and Gold", "Integrated Bracelet", "By Appointment"],
   },
 
   featured: {
     eyebrow: "The featured timepiece",
-    productName: "The Signature Automatic",
+    productName: "Santos de Cartier",
     headline: "An Icon in Every Detail.",
     body:
-      "A confident expression of classic watch design. A balanced dial, a refined case, and a versatile profile come together in a timepiece made to move effortlessly between everyday moments and special occasions.",
+      "A square case with exposed screws, a black dial with Roman numerals, blued steel hands, an integrated two-tone bracelet. The Santos has carried the same signature for more than a century and still reads as modern on the wrist. The piece shown here is a real-time 3D model.",
     image: "/images/renders/render-hero.png",
     specs: [
       { label: "Case", value: "Two-tone steel and gold, square" },
-      { label: "Dial", value: "Blued hands, Roman numerals" },
-      { label: "Bracelet", value: "Integrated steel" },
+      { label: "Dial", value: "Black, Roman numerals, blued steel hands" },
+      { label: "Bracelet", value: "Integrated steel and gold" },
       { label: "Movement", value: "On request" },
       { label: "Water resistance", value: "On request" },
     ] as Spec[],
-    cta: { label: "Discover This Watch", href: "#collection" },
-    note: "Explore the details that make it yours.",
+    cta: { label: "See It From Every Angle", href: "#collection" },
+    note: "One piece, four views, further down.",
   },
 
   collection: {
-    eyebrow: "Find your signature",
-    headline: "A Collection for Every Point of View.",
+    eyebrow: "One piece, four views",
+    headline: "The Same Watch, From Every Angle.",
     body:
-      "From timeless essentials to bold contemporary designs, explore a selection of watches chosen to suit different styles, occasions, and ways of life.",
+      "This build ships one 3D timepiece, a Cartier Santos. The four cards below are that single watch from four angles, dial, case, bracelet and case back, not four different models.",
     items: [
       {
         no: "01",
-        name: "The Classic",
-        body: "Clean lines and an understated dial for effortless everyday elegance.",
+        name: "The Dial",
+        zoom: 1.55,
+        body: "Blued steel hands over a black dial with Roman numerals, inside a square case.",
         detail: "Details on request",
-        image: "/images/renders/render-3q.png",
+        image: "/images/renders/render-front.png",
         tint: "from-[#0b2450] to-[#040a16]",
       },
       {
         no: "02",
-        name: "The Diver",
-        body: "A bold, sport-inspired design with a confident presence and purposeful details.",
+        name: "The Case",
+        zoom: 1.0,
+        body: "Two-tone steel and gold, with the visible screws of the square case running through the bezel.",
         detail: "Details on request",
-        image: "/images/renders/render-front.png",
+        image: "/images/renders/render-detail.png",
         tint: "from-[#123162] to-[#061227]",
       },
       {
         no: "03",
-        name: "The Chronograph",
-        body: "A dynamic dial and technical character for those who appreciate detail.",
+        name: "The Bracelet",
+        zoom: 1.5,
+        body: "Integrated steel links with gold screws, tapering into the case with no visible lugs.",
         detail: "Details on request",
-        image: "/images/renders/render-detail.png",
+        image: "/images/renders/render-side.png",
         tint: "from-[#0e2a57] to-[#050e1f]",
       },
       {
         no: "04",
-        name: "The Minimalist",
-        body: "A refined silhouette that proves great style never needs to be complicated.",
+        name: "The Case Back",
+        zoom: 1.28,
+        body: "Screwed case back carrying the maker's engraving and the water-resistance marking.",
         detail: "Details on request",
         image: "/images/renders/render-back.png",
         tint: "from-[#132f5f] to-[#071429]",
@@ -157,12 +163,8 @@ export const site = {
     ] as CollectionItem[],
     cardCta: "View details",
     dialog: {
-      pieceLabel: "Piece",
+      pieceLabel: "Cartier Santos, view",
       specsLabel: "Specifications",
-      priceLabel: "Price",
-      priceValue: "On request",
-      availabilityLabel: "Availability",
-      availabilityValue: "By appointment",
       enquire: "Enquire about this piece",
     },
   },
@@ -171,7 +173,7 @@ export const site = {
     newsletter: {
       eyebrow: "A little more about time",
       heading:
-        "Sign up for collection updates, new arrivals, and stories from the world of watches.",
+        "Sign up for boutique updates, new arrivals, and notes on the pieces we carry.",
       placeholder: "Your email address",
       button: "Subscribe",
       idleNote: "No noise. A note when there is something worth reading.",
@@ -179,24 +181,23 @@ export const site = {
       successNote: "You're on the list. This demo build is not connected to a mailing service yet.",
     },
     description:
-      "A considered destination for discovering watches with enduring design, distinctive character, and a sense of personal style.",
+      "An independent boutique for Cartier Santos timepieces, chosen with care and presented in detail.",
     columns: [
       {
         title: "Collection",
         links: [
-          { label: "All Watches", href: "#collection" },
-          { label: "Classic Watches", href: "#collection" },
-          { label: "Sport Watches", href: "#collection" },
-          { label: "Dress Watches", href: "#collection" },
-          { label: "New Arrivals", href: "#collection" },
+          { label: "Santos de Cartier", href: "#collection" },
+          { label: "The Four Views", href: "#collection" },
+          { label: "The Featured Piece", href: "#featured" },
+          { label: "Enquire", href: `mailto:${email}` },
         ],
       },
       {
-        title: "Explore",
+        title: "Boutique",
         links: [
-          { label: "Our Story", href: "#story" },
-          { label: "Design & Craft", href: "#story" },
-          { label: "The Featured Piece", href: "#featured" },
+          { label: "Our Approach", href: "#story" },
+          { label: "Finish and Proportion", href: "#story" },
+          { label: "Book an Appointment", href: `mailto:${email}` },
           { label: "Contact", href: `mailto:${email}` },
         ],
       },

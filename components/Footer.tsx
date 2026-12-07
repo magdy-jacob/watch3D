@@ -130,6 +130,9 @@ export default function Footer() {
           <p className="normal-case tracking-[0.08em] text-steel/30">{footer.closing}</p>
           <p className="normal-case tracking-[0.02em] text-steel/25">{brand.credit}</p>
         </div>
+        <p className="mt-3 max-w-[52ch] text-[10.5px] leading-relaxed text-steel/25">
+          {brand.affiliation}
+        </p>
       </div>
     </footer>
   );
