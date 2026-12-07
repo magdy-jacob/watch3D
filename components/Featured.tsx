@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import Reveal from "./Reveal";
+import FeaturedViewer from "./FeaturedViewer";
 import { site } from "@/content/site";
 
 const { featured } = site;
@@ -22,16 +22,7 @@ export default function Featured() {
         </Reveal>
 
         <Reveal delay={120}>
-          <div className="relative mx-auto -mt-2 flex max-w-3xl items-center justify-center">
-            <div className="pointer-events-none absolute h-[58%] w-[58%] rounded-full bg-[radial-gradient(circle,rgba(31,75,170,0.18)_0%,rgba(31,75,170,0)_70%)] blur-2xl" />
-            <Image
-              src={featured.image}
-              alt={`${featured.productName} — two-tone steel and gold case with blued hands`}
-              width={1600}
-              height={1600}
-              className="relative h-auto w-full max-w-[600px] drop-shadow-[0_40px_60px_rgba(10,23,46,0.18)]"
-            />
-          </div>
+          <FeaturedViewer />
         </Reveal>
 
         <Reveal delay={160}>

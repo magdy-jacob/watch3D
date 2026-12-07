@@ -30,7 +30,7 @@ export default function Hero() {
       data-az="-24"
       data-el="8"
       data-scale="1"
-      className="relative flex min-h-[136svh] flex-col justify-start pb-8 pt-28 md:min-h-[100svh] md:justify-center md:pb-32 md:pt-36"
+      className="relative flex min-h-[116svh] flex-col justify-start pb-8 pt-28 md:min-h-[100svh] md:justify-center md:pb-32 md:pt-36"
     >
       <div className="mx-auto w-full max-w-[1240px] px-6 md:px-10">
         <div className="max-w-[33rem]">

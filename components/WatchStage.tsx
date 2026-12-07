@@ -88,6 +88,7 @@ function WatchModel({ target }: { target: React.RefObject<WatchTarget> }) {
 export default function WatchStage() {
   const target = useRef<WatchTarget>({ az: -24 * DEG, el: 8 * DEG, scale: 1, px: 0, py: 0 });
   const [visible, setVisible] = useState(true);
+  const [compact, setCompact] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -128,8 +129,9 @@ export default function WatchStage() {
       );
     });
 
+    const hideEl = document.querySelector<HTMLElement>("[data-watch-hide]");
+
     if (isDesktop) {
-      const hideEl = document.querySelector<HTMLElement>("[data-watch-hide]");
       if (hideEl) {
         triggers.push(
           ScrollTrigger.create({
@@ -137,6 +139,28 @@ export default function WatchStage() {
             start: "top 92%",
             onEnter: () => setVisible(false),
             onLeaveBack: () => setVisible(true),
+          }),
+        );
+      }
+    } else {
+      const hero = document.querySelector<HTMLElement>("#hero");
+      if (hero) {
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: hero,
+            start: "bottom 72%",
+            onEnter: () => setCompact(true),
+            onLeaveBack: () => setCompact(false),
+          }),
+        );
+      }
+      if (hideEl) {
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: hideEl,
+            start: "top 88%",
+            end: "bottom 12%",
+            onToggle: (self) => setVisible(!self.isActive),
           }),
         );
       }
@@ -171,10 +195,18 @@ export default function WatchStage() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-[86svh] z-0 h-[50svh] transition-opacity duration-[900ms] ease-out md:fixed md:inset-y-0 md:left-[31%] md:right-0 md:top-0 md:h-auto"
+      className={`pointer-events-none z-0 transition-opacity duration-700 ease-out ${
+        compact
+          ? "fixed bottom-4 right-4 h-28 w-28 overflow-hidden rounded-full border border-brand-soft/30 bg-night/70 shadow-[0_12px_34px_rgba(4,10,22,0.45)] backdrop-blur-md md:bottom-0 md:right-0 md:left-[31%] md:top-0 md:h-auto md:w-auto md:rounded-none md:border-0 md:bg-transparent md:shadow-none md:backdrop-blur-none"
+          : "absolute inset-x-0 top-[76svh] h-[40svh] md:fixed md:inset-y-0 md:left-[31%] md:right-0 md:top-0 md:h-auto md:w-auto"
+      }`}
       style={{ opacity: visible && ready ? 1 : 0 }}
     >
-      <div className="absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(79,124,224,0.30)_0%,rgba(31,75,170,0.10)_45%,rgba(4,10,22,0)_72%)] blur-2xl" />
+      <div
+        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(79,124,224,0.30)_0%,rgba(31,75,170,0.10)_45%,rgba(4,10,22,0)_72%)] blur-2xl ${
+          compact ? "h-full w-full" : "h-[70vmin] w-[70vmin]"
+        }`}
+      />
       <Canvas
         className="!absolute inset-0"
         dpr={[1, 1.8]}
