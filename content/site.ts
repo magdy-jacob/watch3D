@@ -115,6 +115,35 @@ export const site = {
       { label: "Water resistance", value: "On request" },
     ] as Spec[],
     cta: { label: "See It From Every Angle", href: "#collection" },
+    viewer: {
+      hint: "Drag to turn the piece. Tap a point to read about it.",
+      hotspots: [
+        {
+          id: "dial",
+          label: "The dial",
+          pos: [0, -0.22, 0.3] as [number, number, number],
+          body: "Black dial with Roman numerals, a printed Cartier signature and an AUTOMATIC line. The date sits at six.",
+        },
+        {
+          id: "hands",
+          label: "The hands",
+          pos: [0.05, 0.13, 0.32] as [number, number, number],
+          body: "Blued steel hour and minute hands with a slim seconds hand. The blue this whole page is built on was sampled from them.",
+        },
+        {
+          id: "bracelet",
+          label: "The bracelet",
+          pos: [0, -0.92, 0.06] as [number, number, number],
+          body: "Integrated bracelet: brushed steel links with gold screws, running straight into the case with no visible lugs.",
+        },
+        {
+          id: "crown",
+          label: "The crown",
+          pos: [0.52, 0, 0.03] as [number, number, number],
+          body: "Fluted crown at three o'clock, finished with a blue cabochon.",
+        },
+      ],
+    },
     note: "One piece, four views, further down.",
   },
 
