@@ -1,0 +1,235 @@
+"use client";
+
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Environment, Lightformer, useGLTF } from "@react-three/drei";
+import * as THREE from "three";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+type WatchTarget = {
+  az: number;
+  el: number;
+  scale: number;
+  px: number;
+  py: number;
+};
+
+const DEG = Math.PI / 180;
+
+function WatchModel({ target }: { target: React.RefObject<WatchTarget> }) {
+  const { scene } = useGLTF("/models/watch.glb");
+  const group = useRef<THREE.Group>(null);
+  const { camera, size } = useThree();
+
+  const { model, radius } = useMemo(() => {
+    const clone = scene.clone(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const center = box.getCenter(new THREE.Vector3());
+    const dims = box.getSize(new THREE.Vector3());
+    clone.position.sub(center);
+    clone.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (mesh.isMesh) {
+        const material = mesh.material as THREE.MeshStandardMaterial | undefined;
+        if (material && "envMapIntensity" in material) {
+          material.envMapIntensity = 1.15;
+        }
+      }
+    });
+    return { model: clone, radius: Math.max(dims.x, dims.y, dims.z) / 2 };
+  }, [scene]);
+
+  const isPortrait = size.height >= size.width;
+
+  useEffect(() => {
+    const perspective = camera as THREE.PerspectiveCamera;
+    const aspect = size.width / size.height;
+    const fov = 30;
+    const fitH = radius / Math.tan((fov * DEG) / 2);
+    const fitW = fitH / aspect;
+    const dist = Math.max(fitH, fitW) * (isPortrait ? 1.55 : 1.86);
+    perspective.aspect = aspect;
+    perspective.fov = fov;
+    perspective.near = radius / 100;
+    perspective.far = dist * 12;
+    perspective.position.set(0, 0, dist);
+    perspective.lookAt(0, 0, 0);
+    perspective.updateProjectionMatrix();
+  }, [camera, radius, size, isPortrait]);
+
+  useEffect(() => {
+    if (group.current) {
+      group.current.rotation.order = "YXZ";
+    }
+  }, []);
+
+  useFrame((state, delta) => {
+    const g = group.current;
+    const t = target.current;
+    if (!g || !t) return;
+    const damp = 4.2;
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, t.az + t.px, damp, delta);
+    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, t.el + t.py, damp, delta);
+    const nextScale = THREE.MathUtils.damp(g.scale.x, t.scale, damp, delta);
+    g.scale.setScalar(nextScale);
+    const floatY = Math.sin(state.clock.elapsedTime * 0.55) * radius * 0.12;
+    const baseY = isPortrait ? -radius * 1.15 : 0;
+    g.position.y = THREE.MathUtils.damp(g.position.y, baseY + floatY, 3, delta);
+  });
+
+  return (
+    <group ref={group}>
+      <primitive object={model} />
+    </group>
+  );
+}
+
+export default function WatchStage() {
+  const target = useRef<WatchTarget>({ az: -24 * DEG, el: 8 * DEG, scale: 1, px: 0, py: 0 });
+  const [visible, setVisible] = useState(true);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    const triggers: ScrollTrigger[] = [];
+
+    const apply = (el: HTMLElement) => {
+      const t = target.current;
+      const az = Number(el.dataset.az ?? -24);
+      const elv = Number(el.dataset.el ?? 8);
+      const scale = Number(el.dataset.scale ?? 1);
+      if (reduce) {
+        t.az = -20 * DEG;
+        t.el = 6 * DEG;
+        t.scale = 1;
+        return;
+      }
+      t.az = az * DEG;
+      t.el = elv * DEG;
+      t.scale = scale;
+    };
+
+    const stops = Array.from(document.querySelectorAll<HTMLElement>("[data-watch-stop]"));
+    stops.forEach((el) => {
+      triggers.push(
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 78%",
+          end: "bottom 22%",
+          onToggle: (self) => {
+            if (self.isActive) apply(el);
+          },
+          onEnter: () => apply(el),
+          onEnterBack: () => apply(el),
+        }),
+      );
+    });
+
+    if (isDesktop) {
+      const hideEl = document.querySelector<HTMLElement>("[data-watch-hide]");
+      if (hideEl) {
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: hideEl,
+            start: "top 92%",
+            onEnter: () => setVisible(false),
+            onLeaveBack: () => setVisible(true),
+          }),
+        );
+      }
+    } else {
+      const hero = document.querySelector<HTMLElement>("#hero");
+      if (hero) {
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: hero,
+            start: "bottom 70%",
+            onEnter: () => setVisible(false),
+            onLeaveBack: () => setVisible(true),
+          }),
+        );
+      }
+    }
+
+    const onPointer = (event: PointerEvent) => {
+      const t = target.current;
+      t.px = (event.clientX / window.innerWidth - 0.5) * 0.26;
+      t.py = (event.clientY / window.innerHeight - 0.5) * 0.18;
+    };
+    if (!reduce && isDesktop) {
+      window.addEventListener("pointermove", onPointer, { passive: true });
+    }
+
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", onLoad);
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 800);
+
+    return () => {
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("load", onLoad);
+      window.clearTimeout(id);
+      triggers.forEach((t) => t.kill());
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 120);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-[900ms] ease-out md:left-[31%]"
+      style={{ opacity: visible && ready ? 1 : 0 }}
+    >
+      <div className="absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(79,124,224,0.30)_0%,rgba(31,75,170,0.10)_45%,rgba(4,10,22,0)_72%)] blur-2xl" />
+      <Canvas
+        className="!absolute inset-0"
+        dpr={[1, 1.8]}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        camera={{ fov: 30, position: [0, 0, 0.3] }}
+        frameloop={visible ? "always" : "never"}
+      >
+        <Suspense fallback={null}>
+          <WatchModel target={target} />
+          <ambientLight intensity={0.45} />
+          <directionalLight position={[2, 3, 3]} intensity={2.1} color="#ffffff" />
+          <directionalLight position={[-3, 1.4, -2]} intensity={1.5} color="#9dbcff" />
+          <Environment resolution={256} frames={1}>
+            <Lightformer form="rect" intensity={4.5} color="#dce7ff" scale={[9, 9, 1]} position={[0, 3, -3]} />
+            <Lightformer
+              form="rect"
+              intensity={3}
+              color="#1f4baa"
+              scale={[7, 4, 1]}
+              position={[-4, 1, 2]}
+              rotation={[0, Math.PI / 2, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2.4}
+              color="#ffffff"
+              scale={[7, 4, 1]}
+              position={[4, -0.5, 1.5]}
+              rotation={[0, -Math.PI / 2, 0]}
+            />
+            <Lightformer
+              form="circle"
+              intensity={1.8}
+              color="#9dbcff"
+              scale={4}
+              position={[0, -3.5, 0.5]}
+              rotation={[Math.PI / 2, 0, 0]}
+            />
+          </Environment>
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+}
+
+useGLTF.preload("/models/watch.glb");
